@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Header
 from typing import List, Optional
-from datetime import datetime, timezone
+from datetime import datetime, timezone, time, timedelta
 
 from database import (
     get_users_collection,
@@ -44,12 +44,13 @@ async def _require_user(authorization: Optional[str]) -> str:
 async def post_owned(payload: PostOwnedRequest, authorization: Optional[str] = Header(default=None, alias="Authorization")):
     username = await _require_user(authorization)
     owned = get_owned_collection()
+    start_at = datetime.combine(payload.start_date, payload.start_time, tzinfo=timezone.utc)
+    end_at = datetime.combine(payload.start_date, payload.end_time, tzinfo=timezone.utc)
     doc = {
         "username": username,
         "court_id": payload.court_id,
-        "start_date": payload.start_date,
-        "start_time": payload.start_time,
-        "end_time": payload.end_time,
+        "start_at": start_at,
+        "end_at": end_at,
         "created_at": datetime.now(timezone.utc),
     }
     await owned.insert_one(doc)
@@ -62,22 +63,28 @@ async def search_owned(payload: SearchOwnedRequest):
     q = {}
     if payload.court_id is not None:
         q["court_id"] = payload.court_id
-    if payload.start_date is not None:
-        q["start_date"] = payload.start_date
-    if payload.start_time is not None:
-        q["start_time"] = payload.start_time
-    if payload.end_time is not None:
-        q["end_time"] = payload.end_time
+    # 构造基于 start_at 的筛选
+    if payload.start_date is not None and payload.start_time is not None:
+        q["start_at"] = datetime.combine(payload.start_date, payload.start_time, tzinfo=timezone.utc)
+    elif payload.start_date is not None:
+        start_day = datetime.combine(payload.start_date, time.min, tzinfo=timezone.utc)
+        next_day = start_day + timedelta(days=1)
+        q["start_at"] = {"$gte": start_day, "$lt": next_day}
+    # 可选按 end_time 精确匹配
+    if payload.end_time is not None and payload.start_date is not None:
+        q["end_at"] = datetime.combine(payload.start_date, payload.end_time, tzinfo=timezone.utc)
 
-    cursor = owned.find(q).sort([("start_date", 1), ("start_time", 1)])
+    cursor = owned.find(q).sort([("start_at", 1)])
     results = []
     async for d in cursor:
+        start_at_val = d.get("start_at")
+        end_at_val = d.get("end_at")
         results.append(
             SearchOwnedResponse(
                 court_id=d["court_id"],
-                start_date=d["start_date"],
-                start_time=d["start_time"],
-                end_time=d["end_time"],
+                start_date=start_at_val.date() if start_at_val else None,
+                start_time=start_at_val.time() if start_at_val else None,
+                end_time=end_at_val.time() if end_at_val else None,
             )
         )
     return results
@@ -87,12 +94,13 @@ async def search_owned(payload: SearchOwnedRequest):
 async def post_wanted(payload: PostWantedRequest, authorization: Optional[str] = Header(default=None, alias="Authorization")):
     username = await _require_user(authorization)
     wanted = get_wanted_collection()
+    start_at = datetime.combine(payload.start_date, payload.start_time, tzinfo=timezone.utc)
+    end_at = datetime.combine(payload.start_date, payload.end_time, tzinfo=timezone.utc)
     doc = {
         "username": username,
         "court_id": payload.court_id,
-        "start_date": payload.start_date,
-        "start_time": payload.start_time,
-        "end_time": payload.end_time,
+        "start_at": start_at,
+        "end_at": end_at,
         "created_at": datetime.now(timezone.utc),
     }
     await wanted.insert_one(doc)
@@ -105,22 +113,26 @@ async def search_wanted(payload: SearchWantedRequest):
     q = {}
     if payload.court_id is not None:
         q["court_id"] = payload.court_id
-    if payload.start_date is not None:
-        q["start_date"] = payload.start_date
-    if payload.start_time is not None:
-        q["start_time"] = payload.start_time
-    if payload.end_time is not None:
-        q["end_time"] = payload.end_time
+    if payload.start_date is not None and payload.start_time is not None:
+        q["start_at"] = datetime.combine(payload.start_date, payload.start_time, tzinfo=timezone.utc)
+    elif payload.start_date is not None:
+        start_day = datetime.combine(payload.start_date, time.min, tzinfo=timezone.utc)
+        next_day = start_day + timedelta(days=1)
+        q["start_at"] = {"$gte": start_day, "$lt": next_day}
+    if payload.end_time is not None and payload.start_date is not None:
+        q["end_at"] = datetime.combine(payload.start_date, payload.end_time, tzinfo=timezone.utc)
 
-    cursor = wanted.find(q).sort([("start_date", 1), ("start_time", 1)])
+    cursor = wanted.find(q).sort([("start_at", 1)])
     results = []
     async for d in cursor:
+        start_at_val = d.get("start_at")
+        end_at_val = d.get("end_at")
         results.append(
             SearchWantedResponse(
                 court_id=d["court_id"],
-                start_date=d["start_date"],
-                start_time=d["start_time"],
-                end_time=d["end_time"],
+                start_date=start_at_val.date() if start_at_val else None,
+                start_time=start_at_val.time() if start_at_val else None,
+                end_time=end_at_val.time() if end_at_val else None,
             )
         )
     return results

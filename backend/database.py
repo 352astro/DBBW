@@ -64,6 +64,6 @@ async def _ensure_indexes() -> None:
     await users.create_index("username", unique=True)
     # 便于查询的复合索引
     owned = get_owned_collection()
-    await owned.create_index([("court_id", 1), ("start_date", 1)])
+    await owned.create_index([("court_id", 1), ("start_at", 1)])
     wanted = get_wanted_collection()
-    await wanted.create_index([("court_id", 1), ("start_date", 1)])
+    await wanted.create_index([("court_id", 1), ("start_at", 1)])
