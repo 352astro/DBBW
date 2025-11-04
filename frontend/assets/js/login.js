@@ -21,7 +21,8 @@ $("btn-login").addEventListener("click", async () => {
   try {
     const res = await postJSON("/auth/login", {username, password});
     setMessage(res?.message || "登录成功", "success");
-    saveAuth(username);
+    const token = res?.data?.token;
+    saveAuth(username, token);
     window.location.href = "/frontend/pages/dashboard.html";
   } catch(e){
     setMessage(String(e.message || e), "error");
