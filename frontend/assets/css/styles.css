@@ -21,3 +21,11 @@ button:hover{filter:brightness(1.02)}
 .footer a{color:#93c5fd;text-decoration:none}
 .footer a:hover{text-decoration:underline}
 
+/* dashboard */
+.shell{max-width:960px;margin:28px auto;padding:0 16px}
+.card{background:var(--panel);border:1px solid #1f2937;border-radius:14px;padding:16px;margin-top:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.spacer{flex:1}
+nav{display:flex;gap:12px;align-items:center}
+nav .brand{font-weight:700;color:#e5e7eb}
+

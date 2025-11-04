@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ExCourt 主界面</title>
+    <link rel="stylesheet" href="/static/assets/css/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <nav>
+      <div class="brand">ExCourt</div>
+      <div class="spacer"></div>
+      <button id="btn-logout">退出登录</button>
+    </nav>
+
+    <div class="card">
+      <h2 id="welcome">欢迎</h2>
+      <p>这是登录后的主界面。你可以在这里扩展功能模块。</p>
+      <div class="row">
+        <div class="card" style="flex:1;min-width:240px;">
+          <h3>快速入口</h3>
+          <ul>
+            <li><a href="/docs" target="_blank" rel="noreferrer">API 文档</a></li>
+            <li><a href="/redoc" target="_blank" rel="noreferrer">ReDoc</a></li>
+          </ul>
+        </div>
+        <div class="card" style="flex:2;min-width:240px;">
+          <h3>代办事项</h3>
+          <p>在这里放置你的应用模块（例如：场地管理、预约、交换记录等）。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuthOrRedirect, clearAuth, getAuth } from "/static/assets/js/auth.js";
+    const username = requireAuthOrRedirect();
+    const welcome = document.getElementById("welcome");
+    if(username && welcome){ welcome.textContent = `欢迎，${username}`; }
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      clearAuth();
+      window.location.href = "/";
+    });
+  </script>
+</body>
+</html>
+
+

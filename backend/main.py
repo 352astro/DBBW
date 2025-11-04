@@ -36,15 +36,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 注册路由
 app.include_router(auth_router)
 
-# 挂载前端静态资源，将 /static 指向 frontend 目录
-app.mount("/static", StaticFiles(directory="frontend"), name="static")
+# 挂载前端资源
+app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
 
 @app.get("/")
 async def root():
     """返回前端首页 HTML"""
-    return FileResponse("frontend/index.html")
+    return FileResponse("frontend/pages/index.html")
 
 if __name__ == "__main__":
     import uvicorn

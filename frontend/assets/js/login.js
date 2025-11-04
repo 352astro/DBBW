@@ -1,12 +1,5 @@
-const API_BASE = ""; // same origin
-
-function $(id){return document.getElementById(id)}
-
-function setMessage(text, type){
-  const el = $("message");
-  el.textContent = text || "";
-  el.className = "message" + (type ? ` ${type}` : "");
-}
+import { postJSON, $, setMessage } from "/frontend/assets/js/api.js";
+import { saveAuth } from "/frontend/assets/js/auth.js";
 
 function switchTab(to){
   const isLogin = to === "login";
@@ -20,22 +13,6 @@ function switchTab(to){
 $("tab-login").addEventListener("click", () => switchTab("login"));
 $("tab-register").addEventListener("click", () => switchTab("register"));
 
-async function postJSON(path, data){
-  const res = await fetch(API_BASE + path, {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify(data)
-  });
-  const text = await res.text();
-  let json;
-  try { json = text ? JSON.parse(text) : {}; } catch { json = {detail: text}; }
-  if(!res.ok){
-    const err = json?.detail || json?.message || "请求失败";
-    throw new Error(err);
-  }
-  return json;
-}
-
 $("btn-login").addEventListener("click", async () => {
   const username = $("login-username").value.trim();
   const password = $("login-password").value;
@@ -44,6 +21,8 @@ $("btn-login").addEventListener("click", async () => {
   try {
     const res = await postJSON("/auth/login", {username, password});
     setMessage(res?.message || "登录成功", "success");
+    saveAuth(username);
+    window.location.href = "/frontend/pages/dashboard.html";
   } catch(e){
     setMessage(String(e.message || e), "error");
   }
