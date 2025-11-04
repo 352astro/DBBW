@@ -1,6 +1,5 @@
-from fastapi import APIRouter, HTTPException
-from motor.motor_asyncio import AsyncIOMotorCollection
-from typing import Any, Dict
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from datetime import datetime, timezone
 
 from database import get_users_collection
@@ -12,6 +11,7 @@ from hashlib import sha256
 import secrets
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+bearer = HTTPBearer()
 
 def hash_password(plain_password: str, salt: str) -> str:
     return sha256((salt + ":" + plain_password).encode("utf-8")).hexdigest()
@@ -68,4 +68,17 @@ async def login(payload: UserLoginRequest):
         algorithm=settings.JWT_ALGORITHM,
     )
     return MessageResponse(message = "登陆成功", data={"token": token, "token_type": "bearer"})
+
+# 用来测试是否是登陆状态
+@router.get("/me", response_model=MessageResponse)
+async def me(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
+    token = credentials.credentials
+    from utils.jwt import verify_jwt
+    from config import settings
+    try:
+        payload = verify_jwt(token, secret=settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+    except Exception:
+        raise HTTPException(status_code=401, detail="无效或过期的 Token")
+    username = payload.get("sub")
+    return MessageResponse(message="OK", data={"username": username})
 

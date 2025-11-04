@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, HTTPException, Header, Depends
 from typing import List, Optional
 from datetime import datetime, timezone, time, timedelta
 
@@ -16,33 +16,18 @@ from model.model import (
     SearchWantedResponse,
     MessageResponse,
 )
-from config import settings
-from utils.jwt import verify_jwt
+from utils.security import get_current_user
 
 router = APIRouter(prefix="/courts", tags=["courts"])
 
 
-async def _require_user(authorization: Optional[str]) -> str:
-    if not authorization or not authorization.lower().startswith("bearer "):
-        raise HTTPException(status_code=401, detail="未登录：缺少 Bearer Token")
-    token = authorization.split(" ", 1)[1]
-    try:
-        payload = verify_jwt(token, secret=settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
-    except Exception as e:
-        raise HTTPException(status_code=401, detail="无效或过期的 Token")
-    username = payload.get("sub")
-    if not username:
-        raise HTTPException(status_code=401, detail="Token 缺少主体信息")
-    users = get_users_collection()
-    user = await users.find_one({"username": username})
-    if not user:
-        raise HTTPException(status_code=401, detail="未登录：用户不存在")
-    return username
+async def _require_user(current_user: str) -> str:
+    return current_user
 
 
 @router.post("/owned/post", response_model=MessageResponse)
-async def post_owned(payload: PostOwnedRequest, authorization: Optional[str] = Header(default=None, alias="Authorization")):
-    username = await _require_user(authorization)
+async def post_owned(payload: PostOwnedRequest, current_user: str = Depends(get_current_user)):
+    username = await _require_user(current_user)
     owned = get_owned_collection()
     start_at = datetime.combine(payload.start_date, payload.start_time, tzinfo=timezone.utc)
     end_at = datetime.combine(payload.start_date, payload.end_time, tzinfo=timezone.utc)
@@ -91,8 +76,8 @@ async def search_owned(payload: SearchOwnedRequest):
 
 
 @router.post("/wanted/post", response_model=MessageResponse)
-async def post_wanted(payload: PostWantedRequest, authorization: Optional[str] = Header(default=None, alias="Authorization")):
-    username = await _require_user(authorization)
+async def post_wanted(payload: PostWantedRequest, current_user: str = Depends(get_current_user)):
+    username = await _require_user(current_user)
     wanted = get_wanted_collection()
     start_at = datetime.combine(payload.start_date, payload.start_time, tzinfo=timezone.utc)
     end_at = datetime.combine(payload.start_date, payload.end_time, tzinfo=timezone.utc)
