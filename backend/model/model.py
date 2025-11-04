@@ -2,6 +2,13 @@ from pydantic import BaseModel,Field,validator
 from typing import Optional
 from datetime import date,time
 
+
+# ========== 通用响应 ==========
+class MessageResponse(BaseModel):
+    """通用消息响应"""
+    message: str
+    data: Optional[dict] = None
+
 class UserRegisterRequest(BaseModel):
     """用户注册请求"""
     username: str = Field(..., min_length=2, max_length=50)
@@ -69,7 +76,7 @@ class UpdateOwnedRequest(BaseModel):
 class SearchOwnedRequest(BaseModel):
     """搜索已有场地请求"""
     court_id: Optional[int] = Field(None, ge=0, le=1000)
-    start_date: Optional[date] = Field(None, default=date.today())
+    start_date: Optional[date] = None
     start_time: Optional[time] = None
     end_time: Optional[time] = None
 
@@ -98,7 +105,7 @@ class UpdateWantedRequest(BaseModel):
 class SearchWantedRequest(BaseModel):
     """搜索需求请求"""
     court_id: Optional[int] = Field(None, ge=0, le=1000)
-    start_date: Optional[date] = Field(None, default=date.today())
+    start_date: Optional[date] = None
     start_time: Optional[time] = None
     end_time: Optional[time] = None
 

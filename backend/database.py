@@ -1,4 +1,5 @@
 from motor.motor_asyncio import AsyncIOMotorClient
+from motor.motor_asyncio import AsyncIOMotorCollection
 from config import settings
 
 # MongoDB 客户端
@@ -17,6 +18,8 @@ async def connect_to_mongo():
         await client.admin.command('ping')
         database = client[settings.DATABASE_NAME]
         print(f"✅ 成功连接到 MongoDB: {settings.DATABASE_NAME}")
+        # 初始化索引
+        await _ensure_indexes()
     except Exception as e:
         print(f"⚠️  MongoDB 连接失败: {e}")
         print("⚠️  服务器将继续运行，但数据库功能将不可用")
@@ -35,3 +38,16 @@ def get_database():
     if database is None:
         raise Exception("数据库未连接，请先启动 MongoDB 服务")
     return database
+
+
+def get_users_collection() -> AsyncIOMotorCollection:
+    """获取 users 表"""
+    db = get_database()
+    return db["users"]
+
+
+async def _ensure_indexes() -> None:
+    """初始化集合索引（只在启动时调用）"""
+    users = get_users_collection()
+    # 唯一用户名索引
+    await users.create_index("username", unique=True)

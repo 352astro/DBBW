@@ -2,6 +2,8 @@ from contextlib import asynccontextmanager
 from database import connect_to_mongo, close_mongo_connection
 from config import settings
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from routers.auth import router as auth_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -23,14 +25,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# 允许前端跨域访问（开发阶段放开，生产环境请按需收紧）
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth_router)
+
 @app.get("/")
 async def root():
-    """根路径"""
-    return {
-        "message": "Welcome to Excourt",
-        "version": settings.APP_VERSION,
-        "docs": "/docs",
-    }
+    """返回前端首页"""
+    return {"message":"Welcome to ExCourt"}
 
 if __name__ == "__main__":
     import uvicorn
