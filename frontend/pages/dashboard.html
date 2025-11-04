@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ExCourt 主界面</title>
-    <link rel="stylesheet" href="/static/assets/css/styles.css">
+    <link rel="stylesheet" href="/frontend/assets/css/styles.css">
 </head>
 <body>
   <div class="shell">
@@ -34,7 +34,7 @@
   </div>
 
   <script type="module">
-    import { requireAuthOrRedirect, clearAuth, getAuth } from "/static/assets/js/auth.js";
+        import { requireAuthOrRedirect, clearAuth, getAuth } from "/frontend/assets/js/auth.js";
     const username = requireAuthOrRedirect();
     const welcome = document.getElementById("welcome");
     if(username && welcome){ welcome.textContent = `欢迎，${username}`; }
