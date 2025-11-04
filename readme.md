@@ -1,5 +1,14 @@
 # 快速开始
 
+配置环境
+```bash
+# 建议配置虚拟环境
+# 使用python 3.11
+conda create --name DBBW python=3.11
+conda activate DBBW
+pip install -r requirements.txt
+```
+
 启动docker desktop应用，然后在项目命令行中执行
 
 ```bash

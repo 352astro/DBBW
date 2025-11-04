@@ -4,6 +4,8 @@ from typing import Any, Dict
 from datetime import datetime, timezone
 
 from database import get_users_collection
+from config import settings
+from utils.jwt import create_jwt
 from model.model import UserRegisterRequest, UserLoginRequest,MessageResponse
 
 from hashlib import sha256
@@ -58,6 +60,12 @@ async def login(payload: UserLoginRequest):
     if expected_hash != user["password_hash"]:
         raise HTTPException(status_code=401, detail="用户名或密码错误")
 
-    # 简单成功响应；后续可替换为 JWT 发放
-    return MessageResponse(message = "登陆成功")
+    # 发放 JWT
+    token = create_jwt(
+        {"sub": payload.username},
+        secret=settings.JWT_SECRET,
+        expires_minutes=settings.JWT_EXPIRE_MINUTES,
+        algorithm=settings.JWT_ALGORITHM,
+    )
+    return MessageResponse(message = "登陆成功", data={"token": token, "token_type": "bearer"})
 

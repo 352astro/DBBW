@@ -46,8 +46,24 @@ def get_users_collection() -> AsyncIOMotorCollection:
     return db["users"]
 
 
+def get_owned_collection() -> AsyncIOMotorCollection:
+    """获取 owned_courts 表"""
+    db = get_database()
+    return db["owned_courts"]
+
+
+def get_wanted_collection() -> AsyncIOMotorCollection:
+    """获取 wanted_courts 表"""
+    db = get_database()
+    return db["wanted_courts"]
+
 async def _ensure_indexes() -> None:
     """初始化集合索引（只在启动时调用）"""
     users = get_users_collection()
     # 唯一用户名索引
     await users.create_index("username", unique=True)
+    # 便于查询的复合索引
+    owned = get_owned_collection()
+    await owned.create_index([("court_id", 1), ("start_date", 1)])
+    wanted = get_wanted_collection()
+    await wanted.create_index([("court_id", 1), ("start_date", 1)])

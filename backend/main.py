@@ -5,7 +5,6 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-from routers.auth import router as auth_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -37,7 +36,10 @@ app.add_middleware(
 )
 
 # 注册路由
+from routers.auth import router as auth_router
+from routers.courts import router as courts_router
 app.include_router(auth_router)
+app.include_router(courts_router)
 
 # 挂载前端资源
 app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
