@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ExCourt 登录 / 注册</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>ExCourt 易场地交换系统</h1>
+        <div class="tabs">
+            <button id="tab-login" class="tab active">登录</button>
+            <button id="tab-register" class="tab">注册</button>
+        </div>
+
+        <div id="panel-login" class="panel">
+            <label>用户名</label>
+            <input id="login-username" type="text" placeholder="请输入用户名">
+            <label>密码</label>
+            <input id="login-password" type="password" placeholder="请输入密码">
+            <button id="btn-login">登录</button>
+        </div>
+
+        <div id="panel-register" class="panel hidden">
+            <label>用户名</label>
+            <input id="register-username" type="text" placeholder="请输入用户名">
+            <label>密码</label>
+            <input id="register-password" type="password" placeholder="请输入密码，至少6位">
+            <button id="btn-register">注册</button>
+        </div>
+
+        <div id="message" class="message" role="alert" aria-live="polite"></div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+<footer class="footer">
+    <span>© 2025 ExCourt</span>
+    <a href="/docs" target="_blank" rel="noreferrer">API 文档</a>
+    <a href="/redoc" target="_blank" rel="noreferrer">ReDoc</a>
+  </footer>
+</html>
+
+

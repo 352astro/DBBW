@@ -2,6 +2,8 @@ from contextlib import asynccontextmanager
 from database import connect_to_mongo, close_mongo_connection
 from config import settings
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from routers.auth import router as auth_router
 
@@ -36,10 +38,13 @@ app.add_middleware(
 
 app.include_router(auth_router)
 
+# 挂载前端静态资源，将 /static 指向 frontend 目录
+app.mount("/static", StaticFiles(directory="frontend"), name="static")
+
 @app.get("/")
 async def root():
-    """返回前端首页"""
-    return {"message":"Welcome to ExCourt"}
+    """返回前端首页 HTML"""
+    return FileResponse("frontend/index.html")
 
 if __name__ == "__main__":
     import uvicorn

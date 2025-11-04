@@ -1,0 +1,18 @@
+# 快速开始
+
+启动docker desktop应用，然后在项目命令行中执行
+
+```bash
+# 拉取mongo最新的镜像（若已拉取则不用执行）
+docker pull mongo:latest
+# 运行容器，启动数据库 
+docker run -d -p 27017:27017 --name mongodb mongo:latest
+```
+
+运行后端
+
+```bash
+# 必须在项目根目录下运行
+python backend/main.py
+```
+项目运行在http://127.0.0.1:8000/
