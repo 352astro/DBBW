@@ -1,9 +1,8 @@
-from fastapi import APIRouter, HTTPException, Header, Depends
-from typing import List, Optional
+from fastapi import APIRouter, Depends
+from typing import List
 from datetime import datetime, timezone, time, timedelta
 
 from database import (
-    get_users_collection,
     get_owned_collection,
     get_wanted_collection,
 )
@@ -24,7 +23,7 @@ router = APIRouter(prefix="/courts", tags=["courts"])
 async def _require_user(current_user: str) -> str:
     return current_user
 
-
+# 发布已有场地信息
 @router.post("/owned/post", response_model=MessageResponse)
 async def post_owned(payload: PostOwnedRequest, current_user: str = Depends(get_current_user)):
     username = await _require_user(current_user)
@@ -41,7 +40,7 @@ async def post_owned(payload: PostOwnedRequest, current_user: str = Depends(get_
     await owned.insert_one(doc)
     return MessageResponse(message="发布已有场地成功")
 
-
+# 搜索已有场地信息
 @router.post("/owned/search", response_model=List[SearchOwnedResponse])
 async def search_owned(payload: SearchOwnedRequest):
     owned = get_owned_collection()
@@ -74,7 +73,7 @@ async def search_owned(payload: SearchOwnedRequest):
         )
     return results
 
-
+# 发布需求场地信息
 @router.post("/wanted/post", response_model=MessageResponse)
 async def post_wanted(payload: PostWantedRequest, current_user: str = Depends(get_current_user)):
     username = await _require_user(current_user)
@@ -91,7 +90,7 @@ async def post_wanted(payload: PostWantedRequest, current_user: str = Depends(ge
     await wanted.insert_one(doc)
     return MessageResponse(message="发布需求场地成功")
 
-
+# 搜索需求场地信息
 @router.post("/wanted/search", response_model=List[SearchWantedResponse])
 async def search_wanted(payload: SearchWantedRequest):
     wanted = get_wanted_collection()

@@ -27,5 +27,7 @@ python backend/main.py
 项目运行在http://127.0.0.1:8000/
 
 ## 后续任务
-- [] 优化发布搜索的字段和逻辑
 - [] 美化前端界面
+- [] 信息发布的请求与相应增加用户信息
+- [] 申请交换功能-resquest respond refuse complete
+- [] 好友功能-add delete get

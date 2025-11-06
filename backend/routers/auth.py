@@ -10,13 +10,16 @@ from model.model import UserRegisterRequest, UserLoginRequest,MessageResponse
 from hashlib import sha256
 import secrets
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+# JWT token认证登陆状态用
 bearer = HTTPBearer()
+# 注册路由
+router = APIRouter(prefix="/auth", tags=["auth"])
 
+# 可以放在utils里
 def hash_password(plain_password: str, salt: str) -> str:
     return sha256((salt + ":" + plain_password).encode("utf-8")).hexdigest()
 
-
+# 注册新用户
 @router.post("/register", response_model=MessageResponse)
 async def register(payload: UserRegisterRequest):
     users = get_users_collection()
@@ -47,10 +50,10 @@ async def register(payload: UserRegisterRequest):
             }
             )
 
-
+# 用户登陆，验证用户名密码，发放token
 @router.post("/login", response_model=MessageResponse)
 async def login(payload: UserLoginRequest):
-    users = get_users_collection()
+    users = get_users_collection()# 获取用户表实例
 
     user = await users.find_one({"username": payload.username})
     if not user:
@@ -69,7 +72,7 @@ async def login(payload: UserLoginRequest):
     )
     return MessageResponse(message = "登陆成功", data={"token": token, "token_type": "bearer"})
 
-# 用来测试是否是登陆状态
+# 验证token，判断是否登陆，可直接使用utils/security里的get_current_user
 @router.get("/me", response_model=MessageResponse)
 async def me(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
     token = credentials.credentials
