@@ -6,20 +6,20 @@ from database import (
     get_owned_collection,
     get_wanted_collection,
 )
-from model.model import (
+from model.common import MessageResponse
+from model.courts import (
     PostOwnedRequest,
     SearchOwnedRequest,
     SearchOwnedResponse,
     PostWantedRequest,
     SearchWantedRequest,
-    SearchWantedResponse,
-    MessageResponse,
+    SearchWantedResponse
 )
 from utils.security import get_current_user
 
 router = APIRouter(prefix="/courts", tags=["courts"])
 
-
+# 暂不清楚存在意义
 async def _require_user(current_user: str) -> str:
     return current_user
 

@@ -38,8 +38,10 @@ app.add_middleware(
 # 注册路由
 from routers.auth import router as auth_router
 from routers.courts import router as courts_router
+from routers.exchange import router as exchange_router
 app.include_router(auth_router)
 app.include_router(courts_router)
+app.include_router(exchange_router)
 
 # 挂载前端资源
 app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")

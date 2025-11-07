@@ -5,7 +5,9 @@ from datetime import datetime, timezone
 from database import get_users_collection
 from config import settings
 from utils.jwt import create_jwt
-from model.model import UserRegisterRequest, UserLoginRequest,MessageResponse
+
+from model.common import MessageResponse
+from model.auth import UserRegisterRequest, UserLoginRequest
 
 from hashlib import sha256
 import secrets

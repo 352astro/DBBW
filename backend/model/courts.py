@@ -2,36 +2,6 @@ from pydantic import BaseModel,Field,validator
 from typing import Optional
 from datetime import date,time
 
-
-# ========== 通用响应 ==========
-class MessageResponse(BaseModel):
-    """通用消息响应"""
-    message: str
-    data: Optional[dict] = None
-
-class UserRegisterRequest(BaseModel):
-    """用户注册请求"""
-    username: str = Field(..., min_length=2, max_length=50)
-    password: str = Field(..., min_length=6, max_length=100)
-
-class UserLoginRequest(BaseModel):
-    """用户登录请求"""
-    username: str
-    password: str
-
-class CreateCourtRequest(BaseModel):
-    """创建场地请求"""
-    court_name: str = Field(..., min_length=2, max_length=100)
-    court_info: str = Field(..., min_length=2, max_length=200)
-
-class UpdateCourtRequest(BaseModel):
-    """更新场地信息请求"""
-    court_id: int = Field(..., ge=0, le=1000)
-    court_name: str = Field(..., min_length=2, max_length=50)
-    court_info: str = Field(..., min_length=0, max_length=200)
-    open_time: time
-    close_time: time
-
 class SearchCourtRequest(BaseModel):
     """搜索场地请求"""
     court_id: int = Field(..., ge=0, le=1000)
