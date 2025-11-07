@@ -65,6 +65,7 @@ async def search_owned(payload: SearchOwnedRequest):
         end_at_val = d.get("end_at")
         results.append(
             SearchOwnedResponse(
+                owned_user_name=d["username"],
                 court_id=d["court_id"],
                 start_date=start_at_val.date() if start_at_val else None,
                 start_time=start_at_val.time() if start_at_val else None,
@@ -113,6 +114,7 @@ async def search_wanted(payload: SearchWantedRequest):
         end_at_val = d.get("end_at")
         results.append(
             SearchWantedResponse(
+                wanted_user_name=d["username"],
                 court_id=d["court_id"],
                 start_date=start_at_val.date() if start_at_val else None,
                 start_time=start_at_val.time() if start_at_val else None,

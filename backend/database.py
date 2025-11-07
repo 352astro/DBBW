@@ -42,18 +42,47 @@ def get_database():
 
 def get_users_collection() -> AsyncIOMotorCollection:
     """获取 users 表"""
+    """表结构
+    {
+        (_id: ObjectId)
+        username: str,
+        password_hash: str,
+        salt: ,
+        created_at: datetime
+    }
+    """
     db = get_database()
     return db["users"]
 
 
 def get_owned_collection() -> AsyncIOMotorCollection:
     """获取 owned_courts 表"""
+    """表结构
+    {
+        (_id: ObjectId)
+        owned_user_name: str, 
+        court_id: int,
+        start_at: datetime,
+        end_at: datetime,
+        created_at: datetime
+    }
+    """
     db = get_database()
     return db["owned_courts"]
 
 
 def get_wanted_collection() -> AsyncIOMotorCollection:
     """获取 wanted_courts 表"""
+    """表结构
+    {
+        (_id: ObjectId)
+        wanted_user_name: str, 
+        court_id: int,
+        start_at: datetime,
+        end_at: datetime,
+        created_at: datetime
+    }
+    """
     db = get_database()
     return db["wanted_courts"]
 

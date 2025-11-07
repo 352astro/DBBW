@@ -83,6 +83,7 @@ class SearchOwnedRequest(BaseModel):
 class SearchOwnedResponse(BaseModel):
     """搜索已有场地响应"""
     # 返回结果应为多个
+    owned_user_name: str = Field(..., min_length=2, max_length=50)
     court_id: int = Field(..., ge=0, le=1000)
     start_date: date
     start_time: time
@@ -112,6 +113,7 @@ class SearchWantedRequest(BaseModel):
 class SearchWantedResponse(BaseModel):
     """搜索需求响应"""
     # 返回结果应为多个
+    wanted_user_name: str = Field(..., min_length=2, max_length=50)
     court_id: int = Field(..., ge=0, le=1000)
     start_date: date
     start_time: time
