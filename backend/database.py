@@ -86,6 +86,21 @@ def get_wanted_collection() -> AsyncIOMotorCollection:
     db = get_database()
     return db["wanted_courts"]
 
+def get_exchange_collection() -> AsyncIOMotorCollection:
+    """获取 exchange_requests 表"""
+    """表结构
+    {
+        (_id: ObjectId)
+        post_user_name: str,
+        request_user_name: str,
+        court_id: int,
+        status: str,  # pending, completed, refused
+        created_at: datetime
+    }
+    """
+    db = get_database()
+    return db["exchange_requests"]
+
 async def _ensure_indexes() -> None:
     """初始化集合索引（只在启动时调用）"""
     users = get_users_collection()
